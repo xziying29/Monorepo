@@ -213,6 +213,21 @@ function setTags(userId, noteId, tagIds = []) {
     throw err;
   }
 
+  // 验证每个 tagId 是否属于当前用户
+  if (tagIds.length > 0) {
+    const placeholders = tagIds.map(() => '?').join(',');
+    const ownedTags = db.prepare(
+      `SELECT id FROM tags WHERE id IN (${placeholders}) AND user_id = ?`
+    ).all(...tagIds, userId);
+
+    if (ownedTags.length !== tagIds.length) {
+      const err = new Error('包含不属于当前用户的标签');
+      err.statusCode = 403;
+      err.code = 'TAG_OWNERSHIP_ERROR';
+      throw err;
+    }
+  }
+
   // 使用事务：先删除所有旧标签，再插入新标签
   const deleteStmt = db.prepare('DELETE FROM note_tags WHERE note_id = ?');
   const insertStmt = db.prepare('INSERT INTO note_tags (note_id, tag_id) VALUES (?, ?)');

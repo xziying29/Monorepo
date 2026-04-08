@@ -3,6 +3,8 @@ const cors = require('cors');
 const errorHandler = require('./middleware/errorHandler');
 const authRoutes = require('./routes/auth');
 const notesRoutes = require('./routes/notes');
+const foldersRoutes = require('./routes/folders');
+const tagsRoutes = require('./routes/tags');
 
 const app = express();
 
@@ -21,7 +23,11 @@ app.use('/api/auth', authRoutes);
 // 记事路由
 app.use('/api/notes', notesRoutes);
 
-// 路由挂载点（后续 chunk 添加）
+// 文件夹路由
+app.use('/api/folders', foldersRoutes);
+
+// 标签路由
+app.use('/api/tags', tagsRoutes);
 
 // 错误处理中间件（必须放在最后）
 app.use(errorHandler);

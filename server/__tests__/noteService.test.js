@@ -292,6 +292,31 @@ describe('noteService', () => {
         noteService.setTags(otherUserId, 2, [1]);
       }).toThrow();
     });
+
+    test('设置不属于自己的 tagId 应抛出 403', () => {
+      // 创建属于其他用户的标签
+      testDb.prepare(
+        'INSERT INTO tags (user_id, name, color) VALUES (?, ?, ?)'
+      ).run(otherUserId, '他人的标签', '#000000');
+
+      try {
+        noteService.setTags(userId, 2, [3]); // tagId=3 属于 otherUserId
+        expect(true).toBe(false);
+      } catch (err) {
+        expect(err.statusCode).toBe(403);
+        expect(err.code).toBe('TAG_OWNERSHIP_ERROR');
+      }
+    });
+
+    test('设置不存在的 tagId 应抛出 403', () => {
+      try {
+        noteService.setTags(userId, 2, [99999]);
+        expect(true).toBe(false);
+      } catch (err) {
+        expect(err.statusCode).toBe(403);
+        expect(err.code).toBe('TAG_OWNERSHIP_ERROR');
+      }
+    });
   });
 
   describe('remove', () => {
