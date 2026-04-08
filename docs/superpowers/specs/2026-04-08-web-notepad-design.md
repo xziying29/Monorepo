@@ -60,7 +60,8 @@ CREATE TABLE folders (
   user_id INTEGER NOT NULL REFERENCES users(id),
   name TEXT NOT NULL,
   sort_order INTEGER DEFAULT 0,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(user_id, name)
 );
 
 CREATE TABLE notes (
@@ -78,7 +79,8 @@ CREATE TABLE tags (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id),
   name TEXT NOT NULL,
-  color TEXT DEFAULT '#6b7280'
+  color TEXT DEFAULT '#6b7280',
+  UNIQUE(user_id, name)
 );
 
 CREATE TABLE note_tags (
@@ -95,6 +97,8 @@ CREATE TABLE note_tags (
 - `note_tags` 关联表实现多对多标签关系
 - `is_pinned` 支持记事置顶
 - 搜索基于 SQLite LIKE 匹配标题和内容
+- `updated_at` 由应用层在每次 PUT 时手动更新（SQLite 无 ON UPDATE 触发）
+- 为 `notes(user_id)`、`notes(folder_id)`、`folders(user_id)`、`tags(user_id)` 创建索引
 
 ## API 设计
 
@@ -140,13 +144,13 @@ CREATE TABLE note_tags (
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | `/api/notes/:id/export?format=md` | 导出单条为 Markdown |
-| GET | `/api/notes/export?format=json` | 导出全部为 JSON |
-| POST | `/api/notes/import` | 导入 Markdown（multipart/form-data） |
+| GET | `/api/export/notes?format=json` | 导出全部为 JSON |
+| POST | `/api/import/notes` | 导入 Markdown（multipart/form-data，限 1MB） |
 
 **通用约定：**
 
 - 除认证接口外，所有路由需 JWT 认证中间件
-- 分页默认 `limit=20`，返回 `{ data: [], total, page, limit }`
+- 分页默认 `limit=20`，上限 `100`，返回 `{ data: [], total, page, limit }`
 - 错误统一返回 `{ error: { code, message } }`
 
 ## 前端页面与交互
@@ -184,9 +188,9 @@ CREATE TABLE note_tags (
 
 | 交互 | 实现 |
 |------|------|
-| 自动保存 | 内容变化后 debounce 1.5 秒，自动 PUT，顶部显示"已保存" |
+| 自动保存 | 内容变化后 debounce 1.5 秒，自动 PUT，顶部显示"已保存"；保存失败时显示"保存失败"并在下次编辑时重试 |
 | 新建记事 | 点击「+」，创建空记事后跳转编辑 |
-| 搜索 | 输入后 debounce 300ms，调用列表 API 刷新 |
+| 搜索 | 输入后 debounce 300ms，调用列表 API 刷新；无结果时展示空状态提示 |
 | 暗色模式 | TailwindCSS `dark:` + ThemeContext，偏好存 localStorage |
 | 标签管理 | 编辑器底部标签区，点击添加/移除，支持新建+选颜色 |
 | 导出 | 单条导出 Markdown，全量导出 JSON |
