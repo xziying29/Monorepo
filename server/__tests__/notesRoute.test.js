@@ -77,13 +77,6 @@ beforeAll(() => {
   app = express();
   app.use(express.json());
 
-  // 简单的 auth 中间件（复用生产逻辑）
-  const auth = require('../src/middleware/auth');
-  app.use((req, res, next) => {
-    // 注入 JWT_SECRET（已在 auth 模块中使用默认值）
-    next();
-  });
-
   // 挂载 notes 路由
   const notesRoutes = require('../src/routes/notes');
   app.use('/api/notes', notesRoutes);

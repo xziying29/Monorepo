@@ -110,7 +110,7 @@ function create(userId, { title, content, folderId } = {}) {
 
   const result = db.prepare(
     'INSERT INTO notes (user_id, folder_id, title, content) VALUES (?, ?, ?, ?)'
-  ).run(userId, folderId || null, title || '无标题', content || '');
+  ).run(userId, folderId ?? null, title || '无标题', content || '');
 
   return getById(userId, Number(result.lastInsertRowid));
 }
