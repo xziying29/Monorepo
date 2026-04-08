@@ -75,3 +75,4 @@ const indexes = [
 indexes.forEach(sql => db.exec(sql));
 
 module.exports = db;
+module.exports.DB_PATH = DB_PATH;
