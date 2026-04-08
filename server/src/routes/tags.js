@@ -43,7 +43,16 @@ router.post('/', auth, (req, res, next) => {
 router.put('/:id', auth, (req, res, next) => {
   try {
     const { name, color } = req.body;
-    const tag = tagService.update(req.user.userId, Number(req.params.id), { name, color });
+    if (name !== undefined && !name.trim()) {
+      const err = new Error('标签名称不能为空');
+      err.statusCode = 400;
+      err.code = 'INVALID_INPUT';
+      throw err;
+    }
+    const tag = tagService.update(req.user.userId, Number(req.params.id), {
+      name: name !== undefined ? name.trim() : undefined,
+      color,
+    });
     res.json(tag);
   } catch (err) {
     next(err);
