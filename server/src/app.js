@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const errorHandler = require('./middleware/errorHandler');
 const authRoutes = require('./routes/auth');
+const notesRoutes = require('./routes/notes');
 
 const app = express();
 
@@ -16,6 +17,9 @@ app.get('/api/health', (req, res) => {
 
 // 认证路由
 app.use('/api/auth', authRoutes);
+
+// 记事路由
+app.use('/api/notes', notesRoutes);
 
 // 路由挂载点（后续 chunk 添加）
 
